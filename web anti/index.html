@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PoolGuard AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <nav class="side-nav">
+            <div class="side-nav-header">
+                <i data-lucide="waves" class="logo-icon"></i>
+                <h2>PoolGuard</h2>
+            </div>
+            <button class="nav-item active" onclick="navigateTo('view-home')">
+                <i data-lucide="home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('view-history')">
+                <i data-lucide="clock"></i>
+                <span>Historial</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('view-settings')">
+                <i data-lucide="settings"></i>
+                <span>Ajustes</span>
+            </button>
+        </nav>
+        
+        <!-- Views -->
+        <main id="main-content">
+            <!-- View: Dashboard -->
+            <section id="view-home" class="view active">
+                <header class="app-header">
+                    <div class="logo-area">
+                        <i data-lucide="waves" class="logo-icon"></i>
+                        <h1>PoolGuard AI</h1>
+                    </div>
+                    <div class="profile-icon" onclick="navigateTo('view-login')" style="cursor: pointer;">
+                        <i data-lucide="user"></i>
+                    </div>
+                </header>
+                
+                <div class="content-scroll">
+                    <!-- Pool Health Charts -->
+                    <div class="status-card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h2>Estado de Salud de Piscinas</h2>
+                            <select id="pool-selector" onchange="updateCharts()" style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.85rem;">
+                                <option value="all">Todas</option>
+                                <option value="pool1">Piscina 1 (Condominio A)</option>
+                                <option value="pool2">Piscina 2 (Hotel B)</option>
+                            </select>
+                        </div>
+                        <div class="charts-container" style="display: flex; gap: 16px; flex-wrap: wrap;">
+                            <div class="chart-wrapper" style="flex: 1; min-width: 150px; position: relative; height: 180px;">
+                                <canvas id="healthChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Call to Actions -->
+                    <div class="cta-grid">
+                        <button class="cta-button primary" onclick="navigateTo('view-water')">
+                            <div class="cta-icon-wrapper">
+                                <i data-lucide="camera"></i>
+                            </div>
+                            <span>Escanear Agua</span>
+                        </button>
+                        <button class="cta-button secondary" onclick="navigateTo('view-pump')">
+                            <div class="cta-icon-wrapper">
+                                <i data-lucide="mic"></i>
+                            </div>
+                            <span>Escuchar Motor</span>
+                        </button>
+                    </div>
+
+                    <!-- PoolGuard Advisor -->
+                    <div class="advisor-widget">
+                        <div class="advisor-header">
+                            <i data-lucide="sparkles" class="advisor-icon text-cyan-500"></i>
+                            <h3>PoolGuard Advisor</h3>
+                            <span class="text-xs text-muted ml-auto">Recomendaciones en Tiempo Real</span>
+                        </div>
+                        <div class="advisor-content" id="advisor-plans-container">
+                            <p class="advisor-empty-text text-muted text-sm italic">Sistemas operando con normalidad. Simula un escaneo para generar alertas operativas.</p>
+                        </div>
+                        <div class="advisor-input-area">
+                            <input type="text" id="advisor-manual-input" placeholder="Consultas operativas rápidas..." onkeypress="handleAdvisorKeyPress(event)">
+                            <button onclick="sendAdvisorManualQuery()"><i data-lucide="send"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- History -->
+                    <div class="history-section">
+                        <h3>Historial Reciente</h3>
+                        <div class="history-list">
+                            <div class="history-item">
+                                <div class="history-icon safe"><i data-lucide="check-circle"></i></div>
+                                <div class="history-details">
+                                    <span class="history-title">Análisis de Agua - Piscina 1</span>
+                                    <span class="history-date">Hoy, 08:30 AM</span>
+                                </div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon alert"><i data-lucide="alert-triangle"></i></div>
+                                <div class="history-details">
+                                    <span class="history-title">Análisis de Motor - Piscina 2</span>
+                                    <span class="history-date">Ayer, 18:45 PM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Water Scanner -->
+            <section id="view-water" class="view">
+                <header class="module-header">
+                    <button class="back-btn" onclick="navigateTo('view-home')"><i data-lucide="arrow-left"></i></button>
+                    <h2>Visión IA</h2>
+                    <div class="spacer"></div>
+                </header>
+                
+                <div class="scanner-container">
+                    <div class="camera-simulation">
+                        <div class="focus-frame"></div>
+                        <p class="camera-hint">Alinee el agua en el recuadro</p>
+                        <!-- Loading State Overlay -->
+                        <div id="water-loading" class="loading-overlay hidden">
+                            <div class="spinner"></div>
+                            <p>Procesando con PoolGuard AI...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="scanner-actions">
+                        <input type="file" id="water-file-input" accept="image/*" class="hidden-input" onchange="simulateWaterScan()" style="display: none;">
+                        <button class="action-btn outline" onclick="document.getElementById('water-file-input').click()"><i data-lucide="image"></i> Galería</button>
+                        <button class="action-btn capture" onclick="document.getElementById('water-file-input').setAttribute('capture', 'environment'); document.getElementById('water-file-input').click();"><i data-lucide="camera"></i> Capturar</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Pump Scanner -->
+            <section id="view-pump" class="view">
+                <header class="module-header">
+                    <button class="back-btn" onclick="navigateTo('view-home')"><i data-lucide="arrow-left"></i></button>
+                    <h2>Acústica IA</h2>
+                    <div class="spacer"></div>
+                </header>
+                
+                <div class="scanner-container acoustic">
+                    <div class="audio-simulation">
+                        <div class="timer" id="pump-timer">00:05</div>
+                        <div class="sound-waves" id="pump-waves">
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                            <div class="wave"></div>
+                        </div>
+                        <p class="camera-hint">Acerque el dispositivo a la bomba</p>
+                        <!-- Loading State Overlay -->
+                        <div id="pump-loading" class="loading-overlay hidden">
+                            <div class="spinner"></div>
+                            <p>Analizando patrón acústico...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="scanner-actions single" style="flex-direction: column; gap: 16px;">
+                        <button class="action-btn record" id="btn-record-pump" onclick="startAudioRecording()">
+                            <i data-lucide="mic"></i> <span id="record-text">Grabar Motor</span>
+                        </button>
+                        <div id="audio-playback-container" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                            <p style="font-size: 0.85rem; color: var(--text-muted);">Grabación Capturada:</p>
+                            <audio id="audio-playback" controls style="width: 100%; max-width: 300px; outline: none; border-radius: 20px;"></audio>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: History -->
+            <section id="view-history" class="view">
+                <header class="app-header">
+                    <h2>Historial Completo</h2>
+                </header>
+                <div class="content-scroll">
+                    <div class="history-section">
+                        <div class="history-list" id="full-history-list">
+                            <!-- Populated dynamically or static for MVP -->
+                            <div class="history-item">
+                                <div class="history-icon safe"><i data-lucide="check-circle"></i></div>
+                                <div class="history-details">
+                                    <span class="history-title">Análisis de Agua - Piscina 1</span>
+                                    <span class="history-date">Hoy, 08:30 AM</span>
+                                </div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon alert"><i data-lucide="alert-triangle"></i></div>
+                                <div class="history-details">
+                                    <span class="history-title">Análisis de Motor - Piscina 2</span>
+                                    <span class="history-date">Ayer, 18:45 PM</span>
+                                </div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon warning"><i data-lucide="alert-circle"></i></div>
+                                <div class="history-details">
+                                    <span class="history-title">Turbidez Leve - Piscina 1</span>
+                                    <span class="history-date">Ayer, 10:00 AM</span>
+                                </div>
+                            </div>
+                            <div class="history-item">
+                                <div class="history-icon safe"><i data-lucide="check-circle"></i></div>
+                                <div class="history-details">
+                                    <span class="history-title">Análisis de Motor - Piscina 1</span>
+                                    <span class="history-date">Hace 3 días</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Settings -->
+            <section id="view-settings" class="view flex-1 flex flex-col items-center bg-gray-50 h-screen overflow-y-auto w-full p-4 md:p-8">
+                <!-- Wrapper del Contenido -->
+                <div class="w-full max-w-4xl mx-auto flex flex-col space-y-6">
+                    
+                    <!-- Encabezado -->
+                    <div class="bg-[#003B5C] text-white p-6 rounded-t-xl">
+                        <h2 class="text-2xl font-bold">Ajustes y Soporte</h2>
+                    </div>
+
+                    <!-- Tarjeta 1: Cuenta Corporativa -->
+                    <div class="bg-white shadow-md rounded-xl p-6 w-full">
+                        <h2 class="text-xl font-semibold mb-4 text-gray-800">Cuenta Corporativa</h2>
+                        <div class="flex flex-col space-y-3">
+                            <button class="flex items-center justify-between w-full p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-100 text-left">
+                                <div class="flex items-center space-x-3 text-gray-700">
+                                    <i data-lucide="building" class="w-5 h-5 text-[#003B5C]"></i>
+                                    <span class="font-medium">Administrar Condominios/Hoteles</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                            </button>
+                            
+                            <button class="flex items-center justify-between w-full p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-100 text-left">
+                                <div class="flex items-center space-x-3 text-gray-700">
+                                    <i data-lucide="credit-card" class="w-5 h-5 text-[#003B5C]"></i>
+                                    <span class="font-medium">Suscripción (SaaS B2B)</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 2: Notificaciones Inteligentes -->
+                    <div class="bg-white shadow-md rounded-xl p-6 w-full">
+                        <h2 class="text-xl font-semibold mb-4 text-gray-800">Notificaciones Inteligentes</h2>
+                        <div class="flex flex-col space-y-4">
+                            
+                            <div class="flex items-center justify-between w-full p-2">
+                                <span class="font-medium text-gray-700">Alertas Críticas de Motor</span>
+                                <button class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-[#00B4D8]" onclick="this.classList.toggle('bg-gray-300'); this.classList.toggle('bg-[#00B4D8]'); this.children[0].classList.toggle('translate-x-6'); this.children[0].classList.toggle('translate-x-1')">
+                                    <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+                                </button>
+                            </div>
+                            
+                            <hr class="border-gray-100" />
+                            
+                            <div class="flex items-center justify-between w-full p-2">
+                                <span class="font-medium text-gray-700">Alertas Químicas</span>
+                                <button class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-[#00B4D8]" onclick="this.classList.toggle('bg-gray-300'); this.classList.toggle('bg-[#00B4D8]'); this.children[0].classList.toggle('translate-x-6'); this.children[0].classList.toggle('translate-x-1')">
+                                    <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+                                </button>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 3: Chatbot (PoolGuard Assistant) -->
+                    <div class="bg-white shadow-md rounded-xl w-full overflow-hidden flex flex-col border border-gray-200">
+                        <!-- Header interno -->
+                        <div class="bg-[#003B5C] text-white px-6 py-4 flex items-center space-x-3">
+                            <i data-lucide="bot" class="w-6 h-6 text-[#00B4D8]"></i>
+                            <h2 class="text-lg font-semibold">PoolGuard Assistant - Soporte Técnico 24/7</h2>
+                        </div>
+
+                        <!-- Área de historial de mensajes -->
+                        <div id="chat-messages-container" class="overflow-y-auto h-64 bg-gray-100 p-4 flex flex-col space-y-4">
+                            <!-- Mensaje por defecto -->
+                            <div class="flex justify-start">
+                                <div class="max-w-[80%] px-4 py-2 bg-white text-gray-800 shadow-sm border border-gray-200 rounded-2xl rounded-tl-sm">
+                                    <p class="text-sm leading-relaxed">Soy el asistente virtual de PoolGuard AI. Estoy conectado a la base de datos de mantenimiento. ¿En qué te puedo ayudar con tu piscina hoy?</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Área de input -->
+                        <div class="p-4 bg-white border-t border-gray-200">
+                            <form onsubmit="handleSendMessage(event)" class="flex items-center space-x-2">
+                                <input
+                                    type="text"
+                                    id="chat-input-text"
+                                    class="flex-1 border border-gray-300 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#003B5C] focus:border-transparent text-sm text-gray-800 placeholder-gray-400"
+                                    placeholder="Escribe tu consulta aquí..."
+                                    autocomplete="off"
+                                />
+                                <button
+                                    type="submit"
+                                    id="chat-send-btn"
+                                    class="bg-[#003B5C] hover:bg-[#002841] text-white rounded-full p-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center flex-shrink-0"
+                                >
+                                    <i data-lucide="send" class="w-5 h-5 ml-0.5"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- View: Login / Register B2B -->
+            <section id="view-login" class="view">
+                <div class="login-container">
+                    <div class="login-header">
+                        <div class="w-16 h-16 rounded-xl bg-primary flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="waves" class="text-white w-8 h-8"></i>
+                        </div>
+                        <h2>Bienvenido a PoolGuard AI</h2>
+                        <p>Plataforma de Mantenimiento Predictivo</p>
+                    </div>
+                    
+                    <div class="login-tabs">
+                        <button class="login-tab active">Iniciar Sesión</button>
+                        <button class="login-tab">Solicitar Acceso</button>
+                    </div>
+                    
+                    <form class="login-form" onsubmit="event.preventDefault(); navigateTo('view-home');">
+                        <div class="form-group">
+                            <label>Email Corporativo</label>
+                            <input type="email" placeholder="admin@hotel.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña</label>
+                            <input type="password" placeholder="••••••••" required>
+                        </div>
+                        <div class="form-options">
+                            <label><input type="checkbox"> Recordarme</label>
+                            <a href="#">¿Olvidó su contraseña?</a>
+                        </div>
+                        <button type="submit" class="primary-btn mt-4">Acceder al Dashboard</button>
+                        <button type="button" class="secondary-btn" onclick="navigateTo('view-home')">Volver al Inicio</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="navigateTo('view-home')">
+                <i data-lucide="home"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('view-history')">
+                <i data-lucide="clock"></i>
+                <span>Historial</span>
+            </button>
+            <button class="nav-item" onclick="navigateTo('view-settings')">
+                <i data-lucide="settings"></i>
+                <span>Ajustes</span>
+            </button>
+        </nav>
+
+        <!-- Result Modal -->
+        <div id="result-modal" class="modal-overlay hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 id="modal-title">Resultado de Análisis</h3>
+                    <button class="close-btn" onclick="closeModal()"><i data-lucide="x"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="result-badge" id="modal-badge">
+                        <i id="modal-icon" data-lucide="alert-circle"></i>
+                        <span id="modal-class">Clase Detectada</span>
+                    </div>
+                    <div class="confidence-bar-container">
+                        <div class="confidence-info">
+                            <span>Confianza:</span>
+                            <span id="modal-confidence-text">0%</span>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="modal-confidence-fill"></div>
+                        </div>
+                    </div>
+                    <div class="ai-suggestion">
+                        <i data-lucide="info"></i>
+                        <p id="modal-suggestion">Sugerencia técnica de la IA.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="primary-btn" onclick="closeModal()">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

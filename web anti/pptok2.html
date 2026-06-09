@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoolGuard AI — Orquestación de IA Generativa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #F8F9FA;
+            --primary: #003B5C;
+            --primary-light: #004d7a;
+            --primary-dark: #002a42;
+            --accent: #00B4D8;
+            --accent-light: #33c4e0;
+            --accent-glow: rgba(0, 180, 216, 0.25);
+            --accent-subtle: rgba(0, 180, 216, 0.07);
+            --text-primary: #003B5C;
+            --text-secondary: #4a6a80;
+            --text-muted: #7a9aad;
+            --white: #ffffff;
+            --border: rgba(0, 59, 92, 0.08);
+            --shadow-sm: 0 1px 3px rgba(0, 59, 92, 0.06);
+            --shadow-md: 0 4px 20px rgba(0, 59, 92, 0.08);
+            --shadow-lg: 0 12px 40px rgba(0, 59, 92, 0.12);
+            --shadow-accent: 0 4px 20px rgba(0, 180, 216, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Progress Bar ── */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            z-index: 1000;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* ── Presentation ── */
+        .presentation {
+            position: relative;
+            width: 100vw; height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(60px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            padding: 60px 40px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-60px);
+        }
+
+        .slide-inner {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* ── Phase Badge ── */
+        .phase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 24px;
+            background: var(--accent-subtle);
+            color: var(--accent);
+            border: 1px solid rgba(0, 180, 216, 0.15);
+        }
+
+        .phase-badge .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.7); }
+        }
+
+        /* ── Typography ── */
+        .slide-title {
+            font-size: clamp(32px, 5vw, 56px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .slide-title .accent {
+            color: var(--accent);
+            position: relative;
+        }
+
+        .slide-title .accent::after {
+            content: '';
+            position: absolute;
+            bottom: 2px; left: 0;
+            width: 100%; height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            opacity: 0.4;
+        }
+
+        .slide-subtitle {
+            font-size: clamp(15px, 1.8vw, 20px);
+            font-weight: 400;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 44px;
+            max-width: 560px;
+        }
+
+        /* ── Bullets ── */
+        .bullets {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 40px;
+        }
+
+        .bullet-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 24px;
+            background: var(--white);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            max-width: 480px;
+        }
+
+        .bullet-item:hover {
+            border-color: rgba(0, 180, 216, 0.3);
+            box-shadow: var(--shadow-accent);
+            transform: translateX(4px);
+        }
+
+        .bullet-num {
+            flex-shrink: 0;
+            width: 34px; height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 9px;
+        }
+
+        .bullet-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--primary);
+            letter-spacing: -0.01em;
+        }
+
+        /* ── Design Guide Strip ── */
+        .design-strip {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .design-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 100px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: var(--white);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .design-chip .swatch {
+            width: 10px; height: 10px;
+            border-radius: 3px;
+        }
+
+        /* ── Two Column Layout ── */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .two-col { grid-template-columns: 1fr; gap: 32px; }
+            .slide { padding: 80px 24px 60px; }
+            .bullet-item { max-width: 100%; }
+        }
+
+        /* ── Visual Card ── */
+        .visual-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 36px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .visual-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .visual-icon {
+            width: 56px; height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-subtle);
+            border-radius: 14px;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .visual-card h4 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .visual-card p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* ── Flow Steps ── */
+        .flow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin-top: 20px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            position: relative;
+        }
+
+        .flow-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 46px;
+            width: 2px;
+            height: calc(100% - 16px);
+            background: linear-gradient(to bottom, var(--accent), transparent);
+        }
+
+        .flow-icon {
+            flex-shrink: 0;
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--white);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            color: var(--accent);
+            z-index: 1;
+        }
+
+        .flow-step-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .flow-step-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ── Cover ── */
+        .cover-slide {
+            text-align: center;
+            flex-direction: column;
+        }
+
+        .cover-slide .slide-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cover-logo {
+            width: 80px; height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 20px;
+            margin-bottom: 36px;
+            box-shadow: 0 8px 30px rgba(0, 180, 216, 0.3);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .cover-title {
+            font-size: clamp(40px, 6vw, 72px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .cover-title .line2 { color: var(--accent); }
+
+        .cover-sub {
+            font-size: clamp(16px, 2vw, 20px);
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 48px;
+            line-height: 1.6;
+        }
+
+        .cover-founders {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .founder {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: var(--white);
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .founder-avatar {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .founder-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .founder-role {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .cover-separator {
+            width: 1px; height: 32px;
+            background: var(--border);
+        }
+
+        /* ── Dataset Grid ── */
+        .dataset-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .dataset-cell {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: var(--accent-subtle);
+            border: 1px solid rgba(0, 180, 216, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .dataset-cell:hover {
+            background: rgba(0, 180, 216, 0.15);
+            transform: scale(1.05);
+        }
+
+        .dataset-cell.highlight {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .dataset-cell.noise {
+            background: rgba(231, 76, 60, 0.08);
+            color: #e74c3c;
+            border-color: rgba(231, 76, 60, 0.15);
+        }
+
+        /* ── ROI Card ── */
+        .roi-card {
+            background: linear-gradient(135deg, var(--accent), #0090b0);
+            border-radius: 20px;
+            padding: 36px;
+            color: white;
+            text-align: center;
+        }
+
+        .roi-price {
+            font-size: 52px;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .roi-price .cent {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .roi-label {
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0.85;
+            margin-bottom: 24px;
+        }
+
+        .roi-compare {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .roi-compare-text {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .roi-compare-sub {
+            font-size: 12px;
+            opacity: 0.75;
+            margin-top: 4px;
+        }
+
+        .takeaway-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .takeaway-card {
+            flex: 1;
+            background: var(--white);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .takeaway-card .num {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .takeaway-card .label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* ── Error Cards ── */
+        .error-cards {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .error-card {
+            flex: 1;
+            background: var(--white);
+            border-radius: 14px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-left: 3px solid #e74c3c;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .error-card h5 {
+            font-size: 13px;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .error-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ── Conclusion ── */
+        .conclusion-box {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 32px;
+            border: 2px solid var(--accent);
+            box-shadow: var(--shadow-accent);
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        .conclusion-box .icon-wrap {
+            width: 52px; height: 52px;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-subtle);
+            border-radius: 50%;
+            color: var(--accent);
+        }
+
+        .conclusion-box h4 {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .conclusion-box p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ── Decorative ── */
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .deco-1 {
+            width: 400px; height: 400px;
+            top: -100px; right: -100px;
+            background: radial-gradient(circle, rgba(0, 180, 216, 0.06), transparent 70%);
+        }
+
+        .deco-2 {
+            width: 300px; height: 300px;
+            bottom: -80px; left: -80px;
+            background: radial-gradient(circle, rgba(0, 59, 92, 0.04), transparent 70%);
+        }
+
+        .deco-grid {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 59, 92, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 59, 92, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Navigation ── */
+        .nav-controls {
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 100;
+            background: var(--white);
+            padding: 10px 20px;
+            border-radius: 100px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+
+        .nav-btn {
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            transform: scale(1.08);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .slide-counter {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 100;
+            opacity: 0.6;
+            transition: opacity 0.5s ease;
+        }
+
+        .kbd {
+            padding: 2px 8px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* ── Stagger Animations ── */
+        .slide.active .bullet-item { animation: slideInRight 0.4s ease forwards; opacity: 0; }
+        .slide.active .bullet-item:nth-child(1) { animation-delay: 0.15s; }
+        .slide.active .bullet-item:nth-child(2) { animation-delay: 0.25s; }
+        .slide.active .bullet-item:nth-child(3) { animation-delay: 0.35s; }
+        .slide.active .bullet-item:nth-child(4) { animation-delay: 0.45s; }
+
+        .slide.active .visual-card { animation: fadeUp 0.5s ease 0.2s forwards; opacity: 0; }
+        .slide.active .phase-badge { animation: fadeUp 0.4s ease 0.05s forwards; opacity: 0; }
+        .slide.active .slide-title { animation: fadeUp 0.4s ease 0.1s forwards; opacity: 0; }
+        .slide.active .slide-subtitle { animation: fadeUp 0.4s ease 0.15s forwards; opacity: 0; }
+        .slide.active .design-strip { animation: fadeUp 0.4s ease 0.5s forwards; opacity: 0; }
+        .slide.active .roi-card { animation: fadeUp 0.5s ease 0.25s forwards; opacity: 0; }
+        .slide.active .takeaway-row { animation: fadeUp 0.4s ease 0.4s forwards; opacity: 0; }
+        .slide.active .error-cards { animation: fadeUp 0.4s ease 0.2s forwards; opacity: 0; }
+        .slide.active .conclusion-box { animation: fadeUp 0.5s ease 0.5s forwards; opacity: 0; }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Module Cards (Slide 5) ── */
+        .module-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .module-item {
+            flex: 1;
+            padding: 16px;
+            background: var(--accent-subtle);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .module-item:hover {
+            background: rgba(0, 180, 216, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .module-item i {
+            margin: 0 auto 8px;
+            display: block;
+        }
+
+        .module-item .mod-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        .module-item .mod-sub {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-bar" id="progressBar" style="width: 14.28%"></div>
+    <div class="deco-grid"></div>
+
+    <!-- ════════ SLIDE 1: PORTADA ════════ -->
+    <div class="slide cover-slide active" data-slide="0">
+        <div class="deco-circle deco-1"></div>
+        <div class="deco-circle deco-2"></div>
+        <div class="slide-inner">
+            <div class="cover-logo">
+                <i data-lucide="waves" style="width:38px;height:38px;color:white"></i>
+            </div>
+            <h1 class="cover-title">PoolGuard AI</h1>
+            <h1 class="cover-title line2">Orquestación de IA Generativa</h1>
+            <p class="cover-sub">Optimizando el mantenimiento industrial<br>mediante modelos predictivos</p>
+            <div class="cover-founders">
+                <div class="founder">
+                    <div class="founder-avatar">DR</div>
+                    <div>
+                        <div class="founder-name">Diego Riquelme</div>
+                        <div class="founder-role">Co-Founder</div>
+                    </div>
+                </div>
+                <div class="cover-separator"></div>
+                <div class="founder">
+                    <div class="founder-avatar">TC</div>
+                    <div>
+                        <div class="founder-name">Thomas Cornejo</div>
+                        <div class="founder-role">Co-Founder</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SLIDE 2: FASE 1 ════════ -->
+    <div class="slide" data-slide="1">
+        <div class="deco-circle deco-1"></div>
+        <div class="slide-inner two-col">
+            <div>
+                <div class="phase-badge"><span class="dot"></span> Fase 1 — Consultoría</div>
+                <h2 class="slide-title">Ideación con <span class="accent">Gemini</span></h2>
+                <p class="slide-subtitle">De la idea al plan de acción. Transformamos un problema manual en un modelo SaaS.</p>
+                <div class="bullets">
+                    <div class="bullet-item">
+                        <span class="bullet-num">1</span>
+                        <span class="bullet-text">Agua verde → Problema</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">2</span>
+                        <span class="bullet-text">Motores fundidos → Dolor</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">3</span>
+                        <span class="bullet-text">Modelo SaaS → Solución</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">4</span>
+                        <span class="bullet-text">Plan de acción → Ruta</span>
+                    </div>
+                </div>
+                <div class="design-strip">
+                    <div class="design-chip"><span class="swatch" style="background:#003B5C"></span> Títulos y números</div>
+                    <div class="design-chip"><span class="swatch" style="background:#00B4D8"></span> Badge de fase y acento</div>
+                    <div class="design-chip"><span class="swatch" style="background:#F8F9FA"></span> Fondo base</div>
+                </div>
+            </div>
+            <div>
+                <div class="visual-card">
+                    <div class="visual-icon"><i data-lucide="sparkles" style="width:28px;height:28px"></i></div>
+                    <h4>Flujo de Ideación</h4>
+                    <p>Gemini analiza el problema y proponemos la arquitectura. Validamos antes de construir.</p>
+                    <div class="flow-steps">
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="message-circle" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Prompt de contexto</div>
+                                <div class="flow-step-sub">Problema real descrito</div>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="layout-grid" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Mapeo de solución</div>
+                                <div class="flow-step-sub">IA propone estructura</div>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="check-circle" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Validación humana</div>
+                                <div class="flow-step-sub">Filtramos y priorizamos</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SLIDE 3: FASE 2 ════════ -->
+    <div class="slide" data-slide="2">
+        <div class="deco-circle deco-2"></div>
+        <div class="slide-inner two-col">
+            <div>
+                <div class="phase-badge"><span class="dot"></span> Fase 2 — Dataset</div>
+                <h2 class="slide-title">Entrenamiento <span class="accent">Teachable Machine</span></h2>
+                <p class="slide-subtitle">El núcleo técnico. Datos calibrados con clase de ruido de fondo para precisión real.</p>
+                <div class="bullets">
+                    <div class="bullet-item">
+                        <span class="bullet-num">1</span>
+                        <span class="bullet-text">100+ muestras visuales</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">2</span>
+                        <span class="bullet-text">Muestras de audio</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">3</span>
+                        <span class="bullet-text">Clase ruido fondo</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">4</span>
+                        <span class="bullet-text">Calibración precisa</span>
+                    </div>
+                </div>
+                <div class="design-strip">
+                    <div class="design-chip"><span class="swatch" style="background:#003B5C"></span> Estructura de datos</div>
+                    <div class="design-chip"><span class="swatch" style="background:#00B4D8"></span> Muestras activas</div>
+                    <div class="design-chip"><span class="swatch" style="background:#e74c3c"></span> Celdas de ruido</div>
+                </div>
+            </div>
+            <div>
+                <div class="visual-card">
+                    <div class="visual-icon"><i data-lucide="database" style="width:28px;height:28px"></i></div>
+                    <h4>Dataset Visual</h4>
+                    <p>Cada celda es una muestra. Las cian son datos clave; las rojas representan ruido de fondo.</p>
+                    <div class="dataset-grid">
+                        <div class="dataset-cell highlight">A1</div>
+                        <div class="dataset-cell">A2</div>
+                        <div class="dataset-cell">A3</div>
+                        <div class="dataset-cell highlight">A4</div>
+                        <div class="dataset-cell">B1</div>
+                        <div class="dataset-cell highlight">B2</div>
+                        <div class="dataset-cell noise">B3</div>
+                        <div class="dataset-cell">B4</div>
+                        <div class="dataset-cell highlight">C1</div>
+                        <div class="dataset-cell">C2</div>
+                        <div class="dataset-cell">C3</div>
+                        <div class="dataset-cell highlight">C4</div>
+                        <div class="dataset-cell">D1</div>
+                        <div class="dataset-cell noise">D2</div>
+                        <div class="dataset-cell highlight">D3</div>
+                        <div class="dataset-cell">D4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SLIDE 4: FASE 3 ════════ -->
+    <div class="slide" data-slide="3">
+        <div class="deco-circle deco-1"></div>
+        <div class="slide-inner two-col">
+            <div>
+                <div class="phase-badge"><span class="dot"></span> Fase 3 — Prompting</div>
+                <h2 class="slide-title">Refinamiento <span class="accent">Mega-Prompt</span></h2>
+                <p class="slide-subtitle">Controlamos la lógica antes de enviarla a construir. Arquitectura definida por nosotros.</p>
+                <div class="bullets">
+                    <div class="bullet-item">
+                        <span class="bullet-num">1</span>
+                        <span class="bullet-text">Ideas → Arquitectura</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">2</span>
+                        <span class="bullet-text">Mega-Prompt estructurado</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">3</span>
+                        <span class="bullet-text">Lógica controlada</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">4</span>
+                        <span class="bullet-text">Enviar a construir</span>
+                    </div>
+                </div>
+                <div class="design-strip">
+                    <div class="design-chip"><span class="swatch" style="background:#003B5C"></span> Lógica y estructura</div>
+                    <div class="design-chip"><span class="swatch" style="background:#00B4D8"></span> Conexiones entre capas</div>
+                </div>
+            </div>
+            <div>
+                <div class="visual-card">
+                    <div class="visual-icon"><i data-lucide="code-2" style="width:28px;height:28px"></i></div>
+                    <h4>Arquitectura del Mega-Prompt</h4>
+                    <p>Cada capa se define antes de la ejecución. Sin improvisación.</p>
+                    <div class="flow-steps">
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="file-text" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Contexto + Objetivo</div>
+                                <div class="flow-step-sub">Qué debe resolver</div>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="layers" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Stack tecnológico</div>
+                                <div class="flow-step-sub">Frameworks y APIs</div>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="git-branch" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Flujos y condiciones</div>
+                                <div class="flow-step-sub">Lógica de decisión</div>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="flow-icon"><i data-lucide="shield" style="width:16px;height:16px"></i></div>
+                            <div>
+                                <div class="flow-step-text">Constraints y reglas</div>
+                                <div class="flow-step-sub">Lo que NO debe hacer</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SLIDE 5: FASE 4 ════════ -->
+    <div class="slide" data-slide="4">
+        <div class="deco-circle deco-2"></div>
+        <div class="slide-inner two-col">
+            <div>
+                <div class="phase-badge"><span class="dot"></span> Fase 4 — Construcción</div>
+                <h2 class="slide-title">Prototipo con <span class="accent">Antigravity</span></h2>
+                <p class="slide-subtitle">App + Web funcional. Refinamos código, activamos hardware y construimos la sección comercial.</p>
+                <div class="bullets">
+                    <div class="bullet-item">
+                        <span class="bullet-num">1</span>
+                        <span class="bullet-text">Layout corregido</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">2</span>
+                        <span class="bullet-text">Micrófono real activo</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">3</span>
+                        <span class="bullet-text">Casos de éxito</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">4</span>
+                        <span class="bullet-text">Debug iterativo</span>
+                    </div>
+                </div>
+                <div class="design-strip">
+                    <div class="design-chip"><span class="swatch" style="background:#003B5C"></span> Estructura del prototipo</div>
+                    <div class="design-chip"><span class="swatch" style="background:#00B4D8"></span> Interactividad y CTA</div>
+                </div>
+            </div>
+            <div>
+                <div class="visual-card">
+                    <div class="visual-icon"><i data-lucide="smartphone" style="width:28px;height:28px"></i></div>
+                    <h4>Prototipo Funcional</h4>
+                    <p>App móvil + Web responsive con modelo ML embebido y sensores activos.</p>
+                    <div class="module-row">
+                        <div class="module-item">
+                            <i data-lucide="camera" style="width:22px;height:22px;color:var(--accent)"></i>
+                            <div class="mod-title">Visión</div>
+                            <div class="mod-sub">Cámara AI</div>
+                        </div>
+                        <div class="module-item">
+                            <i data-lucide="mic" style="width:22px;height:22px;color:var(--accent)"></i>
+                            <div class="mod-title">Audio</div>
+                            <div class="mod-sub">Sonido Motor</div>
+                        </div>
+                        <div class="module-item">
+                            <i data-lucide="monitor" style="width:22px;height:22px;color:var(--accent)"></i>
+                            <div class="mod-title">Web</div>
+                            <div class="mod-sub">Dashboard</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SLIDE 6: MODELO B2B ════════ -->
+    <div class="slide" data-slide="5">
+        <div class="deco-circle deco-1"></div>
+        <div class="slide-inner two-col">
+            <div>
+                <div class="phase-badge"><span class="dot"></span> Estrategia Comercial</div>
+                <h2 class="slide-title">Modelo B2B — <span class="accent">ROI Inmediato</span></h2>
+                <p class="slide-subtitle">Prevenir la falla de un motor de $1,000 USD con un análisis de centavos.</p>
+                <div class="bullets">
+                    <div class="bullet-item">
+                        <span class="bullet-num">1</span>
+                        <span class="bullet-text">$0.89 USD / consulta</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">2</span>
+                        <span class="bullet-text">Prevenir > Reparar</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">3</span>
+                        <span class="bullet-text">ROI 1,000x mínimo</span>
+                    </div>
+                    <div class="bullet-item">
+                        <span class="bullet-num">4</span>
+                        <span class="bullet-text">Escalable por volumen</span>
+                    </div>
+                </div>
+                <div class="design-strip">
+                    <div class="design-chip"><span class="swatch" style="background:#00B4D8"></span> Precio como CTA principal</div>
+                    <div class="design-chip"><span class="swatch" style="background:#003B5C"></span> Confianza y estructura</div>
+                </div>
+            </div>
+            <div>
+                <div class="roi-card">
+                    <div style="font-size:11px;font-weight:700;opacity:0.7;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;">Costo por análisis</div>
+                    <div class="roi-price">$0<span class="cent">.89</span></div>
+                    <div class="roi-label">USD por consulta predictiva</div>
+                    <div class="roi-compare">
+                        <div class="roi-compare-text">vs. $1,000 USD por motor fundido</div>
+                        <div class="roi-compare-sub">ROI potencial: 1,123x por evento prevenido</div>
+                    </div>
+                </div>
+                <div class="takeaway-row">
+                    <div class="takeaway-card">
+                        <div class="num">89¢</div>
+                        <div class="label">Costo</div>
+                    </div>
+                    <div class="takeaway-card">
+                        <div class="num">$1K</div>
+                        <div class="label">Ahorro</div>
+                    </div>
+                    <div class="takeaway-card">
+                        <div class="num">B2B</div>
+                        <div class="label">Modelo</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ SLIDE 7: ANÁLISIS CRÍTICO ════════ -->
+    <div class="slide" data-slide="6">
+        <div class="deco-circle deco-2"></div>
+        <div class="slide-inner">
+            <div style="text-align:center;max-width:680px;margin:0 auto;">
+                <div class="phase-badge" style="margin:0 auto 24px;display:inline-flex"><span class="dot"></span> Cierre — Análisis Crítico</div>
+                <h2 class="slide-title" style="text-align:center;">La IA es la herramienta.<br><span class="accent">Nosotros, los directores.</span></h2>
+                <p class="slide-subtitle" style="text-align:center;margin:0 auto 32px;">Los errores nos enseñaron a supervisar. La orquestación requiere criterio humano.</p>
+            </div>
+            <div style="max-width:680px;margin:0 auto;">
+                <div class="error-cards">
+                    <div class="error-card">
+                        <h5><i data-lucide="sun" style="width:14px;height:14px"></i> Sesgo de Luz</h5>
+                        <p>Iluminación variable generaba falsos positivos en el modelo visual.</p>
+                    </div>
+                    <div class="error-card">
+                        <h5><i data-lucide="volume-2" style="width:14px;height:14px"></i> Ruido Humano</h5>
+                        <p>Voces y sonidos ambientales confundían el clasificador de audio.</p>
+                    </div>
+                </div>
+                <div class="bullets" style="align-items:center;">
+                    <div class="bullet-item" style="max-width:380px;">
+                        <span class="bullet-num">1</span>
+                        <span class="bullet-text">Errores → Supervisión</span>
+                    </div>
+                    <div class="bullet-item" style="max-width:380px;">
+                        <span class="bullet-num">2</span>
+                        <span class="bullet-text">IA → Herramienta</span>
+                    </div>
+                    <div class="bullet-item" style="max-width:380px;">
+                        <span class="bullet-num">3</span>
+                        <span class="bullet-text">Nosotros → Directores</span>
+                    </div>
+                </div>
+                <div class="design-strip" style="justify-content:center;margin-top:28px;">
+                    <div class="design-chip"><span class="swatch" style="background:#e74c3c"></span> Errores en rojo</div>
+                    <div class="design-chip"><span class="swatch" style="background:#003B5C"></span> Cierre con autoridad</div>
+                    <div class="design-chip"><span class="swatch" style="background:#00B4D8"></span> Conclusión como acento</div>
+                </div>
+                <div class="conclusion-box">
+                    <div class="icon-wrap"><i data-lucide="compass" style="width:24px;height:24px"></i></div>
+                    <h4>PoolGuard AI</h4>
+                    <p>Orquestación con rigor. IA con propósito.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ NAVIGATION ════════ -->
+    <nav class="nav-controls">
+        <button class="nav-btn" id="prevBtn" disabled>
+            <i data-lucide="chevron-left" style="width:18px;height:18px"></i>
+        </button>
+        <div class="nav-dots" id="navDots"></div>
+        <span class="slide-counter" id="slideCounter">1 / 7</span>
+        <button class="nav-btn" id="nextBtn">
+            <i data-lucide="chevron-right" style="width:18px;height:18px"></i>
+        </button>
+    </nav>
+
+    <div class="keyboard-hint" id="keyHint">
+        <span class="kbd">←</span> <span class="kbd">→</span> o haz clic en las flechas
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let current = 0;
+        const total = 7;
+        const slides = document.querySelectorAll('.slide');
+        const dotsContainer = document.getElementById('navDots');
+        const counter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const keyHint = document.getElementById('keyHint');
+
+        for (let i = 0; i < total; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= total || index === current) return;
+            const direction = index > current ? 1 : -1;
+
+            slides[current].classList.remove('active');
+            slides[current].classList.add(direction > 0 ? 'exit-left' : '');
+
+            slides[index].classList.remove('exit-left');
+            slides[index].style.transform = direction > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+            void slides[index].offsetWidth;
+
+            slides[index].classList.add('active');
+            slides[index].style.transform = '';
+
+            const prev = current;
+            current = index;
+
+            setTimeout(() => {
+                slides[prev].classList.remove('exit-left');
+                slides[prev].style.transform = '';
+            }, 600);
+
+            updateUI();
+        }
+
+        function updateUI() {
+            counter.textContent = `${current + 1} / ${total}`;
+            progressBar.style.width = `${((current + 1) / total) * 100}%`;
+            document.querySelectorAll('.nav-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === current);
+            });
+            prevBtn.disabled = current === 0;
+            nextBtn.disabled = current === total - 1;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToSlide(current + 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(current - 1); }
+        });
+
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 50) goToSlide(current + (diff > 0 ? 1 : -1));
+        }, { passive: true });
+
+        function hideHint() {
+            keyHint.style.opacity = '0';
+        }
+        document.addEventListener('keydown', hideHint, { once: true });
+        prevBtn.addEventListener('click', hideHint, { once: true });
+        nextBtn.addEventListener('click', hideHint, { once: true });
+    </script>
+</body>
+</html>

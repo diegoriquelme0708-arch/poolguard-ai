@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoolGuard AI - El futuro del mantenimiento predictivo</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ocean: {
+                            900: '#0A192F',
+                            800: '#003B5C',
+                        },
+                        cyan: {
+                            500: '#00B4D8',
+                            400: '#48CAE4',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles & Glassmorphism */
+        body {
+            background-color: #0A192F;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 180, 216, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 180, 216, 0.15);
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(90deg, #FFFFFF, #00B4D8);
+        }
+
+        /* Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Ambient glowing orbs */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .glow-cyan {
+            background: #00B4D8;
+        }
+        
+        .glow-blue {
+            background: #003B5C;
+        }
+        
+        /* Interactive Step Timeline */
+        .step-line::before {
+            content: '';
+            position: absolute;
+            left: 24px;
+            top: 50px;
+            bottom: -30px;
+            width: 2px;
+            background: linear-gradient(to bottom, #00B4D8 0%, rgba(0,180,216,0.1) 100%);
+            z-index: 0;
+        }
+        
+        .step-item:last-child .step-line::before {
+            display: none;
+        }
+    </style>
+</head>
+<body class="antialiased font-sans relative">
+
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 z-[-1] overflow-hidden">
+        <div class="glow-orb glow-cyan w-[500px] h-[500px] top-[-100px] right-[-100px]"></div>
+        <div class="glow-orb glow-blue w-[600px] h-[600px] bottom-[-200px] left-[-200px]"></div>
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wMykiLz48L3N2Zz4=')] opacity-50 z-[-1]"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="glass-panel mx-auto max-w-7xl px-6 lg:px-8 py-4 mt-4 rounded-2xl flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500 to-ocean-800 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i data-lucide="waves" class="text-white"></i>
+                </div>
+                <span class="font-heading font-bold text-xl tracking-tight">PoolGuard AI</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-300">
+                <a href="#mission" class="hover:text-cyan-400 transition-colors">Misión</a>
+                <a href="#features" class="hover:text-cyan-400 transition-colors">Tecnología</a>
+                <a href="#how-it-works" class="hover:text-cyan-400 transition-colors">Cómo Funciona</a>
+                <a href="index.html" class="px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-ocean-900 font-semibold transition-all shadow-[0_0_15px_rgba(0,180,216,0.4)] hover:shadow-[0_0_25px_rgba(0,180,216,0.6)]">
+                    Solicitar Demo
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-32 pb-20 px-6 lg:px-8 overflow-hidden">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+            
+            <div class="z-10 fade-in-up">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-6">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+                    </span>
+                    Inteligencia Artificial B2B
+                </div>
+                <h1 class="font-heading text-5xl lg:text-7xl font-bold leading-tight mb-6">
+                    PoolGuard AI: <br/>
+                    <span class="text-gradient">Prevención inteligente.</span>
+                </h1>
+                <p class="text-lg text-gray-400 mb-10 max-w-xl leading-relaxed">
+                    Ahorra químicos y motores antes de que el daño ocurra. Transformamos datos en ahorros para tu infraestructura mediante Inteligencia Artificial.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="index.html" class="inline-flex justify-center items-center gap-2 px-8 py-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-ocean-900 font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,180,216,0.3)] hover:shadow-[0_0_30px_rgba(0,180,216,0.5)] transform hover:-translate-y-1">
+                        Solicitar Demo <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#features" class="inline-flex justify-center items-center gap-2 px-8 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-lg transition-all backdrop-blur-sm transform hover:-translate-y-1">
+                        Conoce la Tecnología
+                    </a>
+                </div>
+                
+                <div class="mt-12 flex items-center gap-6 text-sm text-gray-500">
+                    <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-500"></i> Integración Rápida</div>
+                    <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-500"></i> Alta Precisión</div>
+                </div>
+            </div>
+
+            <!-- 3D Mockup Placeholder -->
+            <div class="relative z-10 flex justify-center lg:justify-end fade-in-up" style="transition-delay: 0.2s;">
+                <div class="relative w-full max-w-sm aspect-[1/2] rounded-[3rem] border-8 border-gray-800 bg-ocean-900 shadow-2xl shadow-cyan-500/20 overflow-hidden transform rotate-[-5deg] hover:rotate-0 transition-transform duration-700 hover:shadow-cyan-500/40">
+                    <!-- Glass reflection -->
+                    <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent pointer-events-none"></div>
+                    
+                    <!-- Dynamic UI Simulation -->
+                    <div class="absolute inset-0 p-4 flex flex-col gap-4">
+                        <div class="flex justify-between items-center text-xs text-gray-400">
+                            <span>9:41</span>
+                            <div class="flex gap-1">
+                                <i data-lucide="wifi" class="w-3 h-3"></i>
+                                <i data-lucide="battery" class="w-3 h-3"></i>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <i data-lucide="waves" class="text-cyan-500 w-5 h-5"></i>
+                            <span class="font-heading font-bold text-sm">PoolGuard AI</span>
+                        </div>
+                        
+                        <div class="rounded-xl bg-cyan-500/20 border border-cyan-500/30 p-4 relative overflow-hidden group">
+                            <div class="absolute inset-0 bg-cyan-500/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+                            <i data-lucide="droplets" class="text-cyan-400 mb-2"></i>
+                            <div class="text-xs text-cyan-200">Estado del Agua</div>
+                            <div class="font-bold text-xl text-cyan-400">Óptima</div>
+                        </div>
+                        
+                        <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                            <i data-lucide="activity" class="text-gray-400 mb-2"></i>
+                            <div class="text-xs text-gray-400">Motor Principal</div>
+                            <div class="font-bold text-xl">Monitorizando</div>
+                            <div class="mt-2 h-1 bg-white/10 rounded-full overflow-hidden">
+                                <div class="h-full bg-cyan-500 w-2/3 animate-pulse"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Floating Scanner element -->
+                        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 w-16 h-16 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 p-1 shadow-[0_0_30px_rgba(0,180,216,0.5)] flex items-center justify-center cursor-pointer hover:scale-110 transition-transform">
+                            <div class="w-full h-full bg-ocean-900 rounded-full flex items-center justify-center">
+                                <i data-lucide="scan" class="text-cyan-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Quiénes Somos Section -->
+    <section id="mission" class="py-24 px-6 lg:px-8 bg-ocean-800/30 border-y border-white/5 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto z-10 relative">
+            <div class="text-center mb-16 fade-in-up">
+                <h2 class="font-heading text-4xl lg:text-5xl font-bold mb-6">Quiénes Somos</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Misión -->
+                <div class="fade-in-up">
+                    <div class="relative mb-8">
+                        <i data-lucide="quote" class="absolute top-0 left-0 text-white/10 w-16 h-16 -translate-x-4 -translate-y-6"></i>
+                        <h3 class="font-heading text-2xl text-cyan-400 font-bold mb-4 relative z-10">Nuestra Misión</h3>
+                        <p class="text-xl text-gray-300 font-light leading-relaxed relative z-10">
+                            Democratizar el mantenimiento predictivo industrial mediante inteligencia artificial. Transformamos procesos manuales y costosos en un ecosistema automatizado, preciso y escalable.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fundadores -->
+                <div class="grid grid-cols-2 gap-6 fade-in-up" style="transition-delay: 0.2s;">
+                    <!-- Founder 1 -->
+                    <div class="glass-card p-6 rounded-2xl text-center flex flex-col items-center">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-500 to-ocean-800 p-1 mb-4">
+                            <div class="w-full h-full rounded-full bg-ocean-900 flex items-center justify-center overflow-hidden">
+                                <i data-lucide="user" class="w-10 h-10 text-cyan-400"></i>
+                            </div>
+                        </div>
+                        <h4 class="font-heading font-bold text-lg">Diego Riquelme</h4>
+                        <p class="text-cyan-400 text-sm font-semibold mb-2">CEO & AI Engineer</p>
+                    </div>
+                    <!-- Founder 2 -->
+                    <div class="glass-card p-6 rounded-2xl text-center flex flex-col items-center">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-cyan-500 to-ocean-800 p-1 mb-4">
+                            <div class="w-full h-full rounded-full bg-ocean-900 flex items-center justify-center overflow-hidden">
+                                <i data-lucide="user" class="w-10 h-10 text-cyan-400"></i>
+                            </div>
+                        </div>
+                        <h4 class="font-heading font-bold text-lg">Thomas Cornejo</h4>
+                        <p class="text-cyan-400 text-sm font-semibold mb-2">CTO & Product Manager</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-32 px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 fade-in-up">
+                <h2 class="font-heading text-4xl lg:text-5xl font-bold mb-6">Ventajas de la Tecnología</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Nuestra arquitectura de inteligencia artificial está entrenada para identificar anomalías críticas con precisión de grado industrial.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div id="vision" class="glass-card rounded-2xl p-8 fade-in-up relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500">
+                        <i data-lucide="eye" class="w-32 h-32"></i>
+                    </div>
+                    <div class="w-14 h-14 rounded-xl bg-cyan-500/10 flex items-center justify-center mb-6 border border-cyan-500/20 group-hover:bg-cyan-500 group-hover:text-ocean-900 transition-colors">
+                        <i data-lucide="scan-line" class="w-7 h-7 text-cyan-400 group-hover:text-ocean-900"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-4">Visión Artificial</h3>
+                    <p class="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors">
+                        Detecta desbalances químicos, turbidez y formación de algas con una simple fotografía. Nuestra red convolucional analiza el espectro del agua en tiempo real.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div id="acustico" class="glass-card rounded-2xl p-8 fade-in-up relative overflow-hidden group" style="transition-delay: 0.1s;">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500">
+                        <i data-lucide="headphones" class="w-32 h-32"></i>
+                    </div>
+                    <div class="w-14 h-14 rounded-xl bg-cyan-500/10 flex items-center justify-center mb-6 border border-cyan-500/20 group-hover:bg-cyan-500 group-hover:text-ocean-900 transition-colors">
+                        <i data-lucide="activity-square" class="w-7 h-7 text-cyan-400 group-hover:text-ocean-900"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-4">Análisis Acústico</h3>
+                    <p class="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors">
+                        Escucha el corazón de tu sala de bombas. Identificamos patrones de cavitación o fallas tempranas de rodamientos en segundos mediante análisis de frecuencia.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card rounded-2xl p-8 fade-in-up relative overflow-hidden group" style="transition-delay: 0.2s;">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500">
+                        <i data-lucide="trending-down" class="w-32 h-32"></i>
+                    </div>
+                    <div class="w-14 h-14 rounded-xl bg-cyan-500/10 flex items-center justify-center mb-6 border border-cyan-500/20 group-hover:bg-cyan-500 group-hover:text-ocean-900 transition-colors">
+                        <i data-lucide="piggy-bank" class="w-7 h-7 text-cyan-400 group-hover:text-ocean-900"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-4">Ahorro Garantizado</h3>
+                    <p class="text-gray-400 leading-relaxed group-hover:text-gray-300 transition-colors">
+                        Reduce hasta un 40% en costos de químicos de choque y evita el reemplazo prematuro de motores gracias a intervenciones preventivas precisas.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section id="how-it-works" class="py-32 px-6 lg:px-8 bg-black/20 border-t border-white/5 relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-cyan-900/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3"></div>
+
+        <div class="max-w-4xl mx-auto relative z-10">
+            <div class="text-center mb-20 fade-in-up">
+                <h2 class="font-heading text-4xl lg:text-5xl font-bold mb-6">¿Cómo Funciona?</h2>
+                <p class="text-gray-400 text-lg">Del dato a la acción en tres simples pasos.</p>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Step 1 -->
+                <div class="step-item flex gap-8 relative fade-in-up">
+                    <div class="step-line flex-shrink-0 relative z-10">
+                        <div class="w-12 h-12 rounded-full bg-ocean-900 border-2 border-cyan-500 flex items-center justify-center shadow-[0_0_15px_rgba(0,180,216,0.5)]">
+                            <span class="font-heading font-bold text-cyan-400">1</span>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="p-3 bg-white/5 rounded-lg"><i data-lucide="camera" class="text-white"></i></div>
+                            <h3 class="font-heading text-2xl font-bold">Captura</h3>
+                        </div>
+                        <p class="text-gray-400">Toma una fotografía de la piscina o graba un audio de 5 segundos de la bomba utilizando nuestra aplicación móvil intuitiva.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-item flex gap-8 relative fade-in-up" style="transition-delay: 0.1s;">
+                    <div class="step-line flex-shrink-0 relative z-10">
+                        <div class="w-12 h-12 rounded-full bg-ocean-900 border-2 border-cyan-500 flex items-center justify-center shadow-[0_0_15px_rgba(0,180,216,0.5)]">
+                            <span class="font-heading font-bold text-cyan-400">2</span>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="p-3 bg-white/5 rounded-lg"><i data-lucide="cpu" class="text-white"></i></div>
+                            <h3 class="font-heading text-2xl font-bold">Procesa</h3>
+                        </div>
+                        <p class="text-gray-400">Nuestras Redes Neuronales evalúan los datos en la nube al instante, calculando el nivel de confianza (Confidence Score) de cualquier anomalía.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-item flex gap-8 relative fade-in-up" style="transition-delay: 0.2s;">
+                    <div class="step-line flex-shrink-0 relative z-10">
+                        <div class="w-12 h-12 rounded-full bg-cyan-500 border-2 border-cyan-500 flex items-center justify-center shadow-[0_0_20px_rgba(0,180,216,0.8)]">
+                            <span class="font-heading font-bold text-ocean-900">3</span>
+                        </div>
+                    </div>
+                    <div class="glass-card border-cyan-500/30 rounded-2xl p-8 flex-grow">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="p-3 bg-cyan-500/20 rounded-lg"><i data-lucide="shield-check" class="text-cyan-400"></i></div>
+                            <h3 class="font-heading text-2xl font-bold text-cyan-400">Previene</h3>
+                        </div>
+                        <p class="text-gray-300">Recibe alertas tempranas y recomendaciones exactas de mantenimiento preventivo para intervenir antes de que se agrave el problema.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-32 px-6 lg:px-8 bg-ocean-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 fade-in-up">
+                <h2 class="font-heading text-4xl lg:text-5xl font-bold mb-6">Modelo de Precios B2B</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">Escala tus operaciones con planes flexibles y orientados a la reducción de costos.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 items-stretch">
+                <!-- Plan 1 -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col fade-in-up">
+                    <div class="mb-8">
+                        <h3 class="font-heading text-2xl font-bold mb-2">Plan Piloto</h3>
+                        <p class="text-gray-400 text-sm">Ideal para evaluar la precisión de la IA.</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-5xl font-bold">Gratis</span>
+                    </div>
+                    <ul class="space-y-4 text-gray-300 mb-8 flex-grow">
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Demo de 15 análisis</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Escáner visual y acústico</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Historial local</li>
+                    </ul>
+                    <a href="index.html" class="w-full py-4 rounded-xl border border-cyan-500 text-cyan-400 font-bold text-center hover:bg-cyan-500 hover:text-ocean-900 transition-colors">Comenzar Piloto</a>
+                </div>
+
+                <!-- Plan 2 -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col fade-in-up border-cyan-500 relative transform md:-translate-y-4 shadow-[0_0_30px_rgba(0,180,216,0.2)]" style="transition-delay: 0.1s;">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-cyan-500 text-ocean-900 px-4 py-1 rounded-full text-sm font-bold shadow-lg">Más Elegido</div>
+                    <div class="mb-8 mt-4">
+                        <h3 class="font-heading text-2xl font-bold mb-2 text-cyan-400">SaaS Corporativo</h3>
+                        <p class="text-gray-400 text-sm">Hoteles y Condominios.</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-5xl font-bold">$0.89</span><span class="text-gray-400"> USD / análisis</span>
+                    </div>
+                    <ul class="space-y-4 text-gray-300 mb-8 flex-grow">
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Pago por consumo (Pay-as-you-go)</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Dashboard analítico centralizado</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Gestión de múltiples piscinas</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Soporte prioritario</li>
+                    </ul>
+                    <a href="index.html" class="w-full py-4 rounded-xl bg-cyan-500 text-ocean-900 font-bold text-center hover:bg-cyan-400 transition-colors shadow-[0_0_15px_rgba(0,180,216,0.4)]">Comenzar ahora</a>
+                </div>
+
+                <!-- Plan 3 -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col fade-in-up" style="transition-delay: 0.2s;">
+                    <div class="mb-8">
+                        <h3 class="font-heading text-2xl font-bold mb-2">Integración API</h3>
+                        <p class="text-gray-400 text-sm">Empresas de Mantenimiento.</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-3xl font-bold">Precio a cotizar</span>
+                    </div>
+                    <ul class="space-y-4 text-gray-300 mb-8 flex-grow">
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> API RESTful completa</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Integración con tu propio software</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> SLAs garantizados</li>
+                        <li class="flex items-start gap-3"><i data-lucide="check" class="w-5 h-5 text-cyan-500 shrink-0 mt-0.5"></i> Modelos personalizados</li>
+                    </ul>
+                    <a href="#contact" class="w-full py-4 rounded-xl border border-gray-500 text-white font-bold text-center hover:bg-white/10 transition-colors">Contactar Ventas</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Coverage Section -->
+    <section class="py-20 px-6 lg:px-8 border-y border-white/5 relative overflow-hidden bg-gradient-to-r from-ocean-900 via-ocean-800 to-ocean-900">
+        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle at center, #00B4D8 1px, transparent 1px); background-size: 30px 30px;"></div>
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12 relative z-10 fade-in-up">
+            <div class="flex-1">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-4">
+                    Infraestructura Global
+                </div>
+                <h2 class="font-heading text-3xl lg:text-4xl font-bold mb-4">Plataforma 100% Cloud-based</h2>
+                <p class="text-gray-300 text-lg">Cobertura operativa en toda Latinoamérica mediante procesamiento descentralizado. Sin servidores locales, sin mantenimiento de hardware.</p>
+            </div>
+            <div class="flex-1 flex justify-center">
+                <div class="relative w-full max-w-md aspect-video bg-black/30 rounded-2xl border border-white/10 overflow-hidden shadow-[0_0_30px_rgba(0,180,216,0.15)] flex items-center justify-center group">
+                    <i data-lucide="globe-2" class="w-32 h-32 text-cyan-500/50 group-hover:text-cyan-400 transition-colors duration-500"></i>
+                    <div class="absolute inset-0 bg-gradient-to-tr from-cyan-500/10 to-transparent"></div>
+                    <!-- Puntos en el mapa simulados -->
+                    <div class="absolute w-3 h-3 bg-cyan-400 rounded-full top-[40%] left-[30%] shadow-[0_0_10px_#00B4D8] animate-ping"></div>
+                    <div class="absolute w-3 h-3 bg-cyan-400 rounded-full top-[60%] left-[50%] shadow-[0_0_10px_#00B4D8] animate-pulse"></div>
+                    <div class="absolute w-3 h-3 bg-cyan-400 rounded-full top-[50%] left-[70%] shadow-[0_0_10px_#00B4D8] animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-6 lg:px-8 bg-black/20 relative">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16">
+            <div class="fade-in-up">
+                <h2 class="font-heading text-4xl lg:text-5xl font-bold mb-6">Contacto y Soporte</h2>
+                <p class="text-gray-400 text-lg mb-10">¿Listo para optimizar el mantenimiento de tus piscinas? Escríbenos y nuestro equipo te contactará a la brevedad.</p>
+                
+                <div class="space-y-6 mb-10">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center border border-white/10">
+                            <i data-lucide="mail" class="text-cyan-400"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-400">Correo Corporativo</p>
+                            <p class="font-medium text-lg">soporte@poolguard.ai</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center border border-green-500/20">
+                            <i data-lucide="message-circle" class="text-green-400"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-400">WhatsApp Business</p>
+                            <a href="#" class="font-medium text-lg hover:text-green-400 transition-colors">+1 (555) 123-4567</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-8 fade-in-up" style="transition-delay: 0.2s;">
+                <form id="contact-form" class="space-y-6" onsubmit="event.preventDefault(); document.getElementById('form-success').classList.remove('hidden'); this.reset();">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Nombre de Empresa</label>
+                        <input type="text" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors" placeholder="Ej: Condominio Las Palmas">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Email Corporativo</label>
+                        <input type="email" required class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors" placeholder="tu@empresa.com">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Mensaje o Requerimiento</label>
+                        <textarea required rows="4" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors" placeholder="Cuéntanos sobre tu infraestructura..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-4 rounded-xl bg-cyan-500 text-ocean-900 font-bold hover:bg-cyan-400 transition-colors shadow-[0_0_15px_rgba(0,180,216,0.3)]">
+                        Enviar Mensaje
+                    </button>
+                    <div id="form-success" class="hidden mt-4 p-4 bg-green-500/20 border border-green-500/50 rounded-xl text-green-400 text-sm text-center">
+                        ¡Mensaje enviado con éxito! Te contactaremos pronto.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer CTA & Footer -->
+    <footer class="bg-ocean-900 border-t border-white/10 pt-20 pb-10 px-6 lg:px-8 relative overflow-hidden">
+        <!-- Floating shapes -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <svg class="absolute top-10 left-10 text-cyan-500 animate-spin-slow" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M12 2v20M17 5l-10 14M22 12H2M19 17L5 7"/></svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <!-- CTA -->
+            <div class="glass-card rounded-3xl p-12 text-center mb-20 fade-in-up border-cyan-500/20 bg-gradient-to-b from-white/5 to-cyan-900/20">
+                <h2 class="font-heading text-3xl lg:text-5xl font-bold mb-6">Únete a la revolución predictiva hoy.</h2>
+                <p class="text-gray-400 mb-10 max-w-2xl mx-auto">Optimiza los recursos, reduce costos y lleva la gestión del agua al siguiente nivel con Inteligencia Artificial.</p>
+                <a href="index.html" class="inline-flex justify-center items-center px-10 py-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-ocean-900 font-bold text-lg transition-all shadow-[0_0_20px_rgba(0,180,216,0.4)] hover:shadow-[0_0_30px_rgba(0,180,216,0.6)] transform hover:-translate-y-1">
+                    Comenzar Demo Gratuita
+                </a>
+            </div>
+
+            <!-- Links -->
+            <div class="grid md:grid-cols-4 gap-12 mb-16 border-b border-white/10 pb-16">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 rounded bg-gradient-to-br from-cyan-500 to-ocean-800 flex items-center justify-center">
+                            <i data-lucide="waves" class="text-white w-5 h-5"></i>
+                        </div>
+                        <span class="font-heading font-bold text-xl">PoolGuard AI</span>
+                    </div>
+                    <p class="text-gray-400 max-w-sm">Mantenimiento predictivo industrial impulsado por Redes Neuronales.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-heading font-bold mb-6 text-white">Plataforma</h4>
+                    <ul class="space-y-4 text-gray-400">
+                        <li><a href="#vision" class="hover:text-cyan-400 transition-colors">Visión Artificial</a></li>
+                        <li><a href="#acustico" class="hover:text-cyan-400 transition-colors">Análisis Acústico</a></li>
+                        <li><a href="success.html" class="hover:text-cyan-400 transition-colors">Casos de Éxito</a></li>
+                        <li><a href="#pricing" class="hover:text-cyan-400 transition-colors">Precios B2B</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-heading font-bold mb-6 text-white">Compañía</h4>
+                    <ul class="space-y-4 text-gray-400">
+                        <li><a href="#" onclick="openFooterModal('Nosotros', 'PoolGuard AI es una plataforma de análisis predictivo B2B diseñada para optimizar el mantenimiento de piscinas.'); return false;" class="hover:text-cyan-400 transition-colors">Sobre Nosotros</a></li>
+                        <li><a href="#contact" class="hover:text-cyan-400 transition-colors">Contacto de Soporte</a></li>
+                        <li><a href="#" onclick="openFooterModal('Privacidad de Datos', 'Tus datos están seguros en nuestra infraestructura 100% Cloud. No compartimos imágenes ni métricas con terceros sin tu consentimiento.'); return false;" class="hover:text-cyan-400 transition-colors">Privacidad de Datos</a></li>
+                        <li><a href="#" onclick="openFooterModal('Términos Legales', 'El uso de PoolGuard AI está sujeto a los acuerdos de nivel de servicio (SLA) firmados en el contrato B2B. Los análisis de IA son predictivos y no reemplazan la supervisión humana experta.'); return false;" class="hover:text-cyan-400 transition-colors">Términos Legales</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm">
+                <p>&copy; 2026 PoolGuard AI. Todos los derechos reservados.</p>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                    <a href="#" class="hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Footer Modal Overlay -->
+    <div id="footer-modal" class="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 px-4">
+        <div class="glass-card max-w-md w-full p-8 rounded-2xl transform translate-y-8 transition-transform duration-300" id="footer-modal-card">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="footer-modal-title" class="font-heading text-2xl font-bold text-white">Título</h3>
+                <button onclick="closeFooterModal()" class="text-gray-400 hover:text-white transition-colors">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div id="footer-modal-content" class="text-gray-300 leading-relaxed mb-8">
+                Contenido del modal.
+            </div>
+            <button onclick="closeFooterModal()" class="w-full py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-medium transition-colors border border-white/10">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- Initialize Scripts -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="landing.js"></script>
+</body>
+</html>

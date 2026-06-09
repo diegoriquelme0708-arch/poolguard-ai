@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoolGuard AI: Orquestación de IA Generativa</title>
+    <style>
+        :root {
+            --bg-color: #F8F9FA;
+            --title-color: #003B5C;
+            --accent-color: #00B4D8;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            overflow: hidden; /* Elimina el scroll */
+        }
+
+        .slide {
+            width: 100vw; /* Ocupa todo el ancho de la pantalla */
+            height: 100vh; /* Ocupa toda la altura de la pantalla */
+            box-sizing: border-box;
+            padding: 60px 100px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none; /* Oculta todas por defecto */
+            flex-direction: column;
+            justify-content: center; /* Centra verticalmente el contenido */
+            border-top: 5px solid var(--accent-color);
+        }
+
+        .slide.active {
+            display: flex; /* Muestra solo la diapositiva activa */
+        }
+
+        h1 {
+            color: var(--title-color);
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            border-bottom: 4px solid var(--accent-color);
+            padding-bottom: 15px;
+            display: inline-block;
+        }
+
+        h2 {
+            color: var(--accent-color);
+            font-size: 1.5em;
+            margin-top: 0;
+            margin-bottom: 40px;
+            font-weight: 400;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            font-size: 1.8em; /* Un poco más grande para la presentación */
+            margin-bottom: 20px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        li::before {
+            content: '■';
+            color: var(--accent-color);
+            position: absolute;
+            left: 0;
+            font-size: 0.8em;
+            top: 5px;
+        }
+
+        .step-tag {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            background-color: var(--title-color);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        /* Estilo especial para la Diapositiva 1 */
+        .slide-1 {
+            text-align: center;
+            border-top: none;
+            border-bottom: none;
+            align-items: center; /* Centra horizontalmente */
+        }
+
+        .slide-1 h1 {
+            font-size: 3.5em;
+            border-bottom: none;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .slide-1 h2 {
+            font-size: 2em;
+            font-weight: 300;
+        }
+
+        .slide-1 ul {
+            margin-top: 40px;
+            display: inline-block;
+            text-align: left;
+        }
+
+        /* Indicador de navegación */
+        .nav-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 40px;
+            color: #aaa;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="presentation-container">
+
+    <!-- DIAPOSITIVA 1 -->
+    <div class="slide slide-1 active">
+        <h1>PoolGuard AI: Orquestación de IA Generativa</h1>
+        <h2>De la idea al prototipo funcional</h2>
+        <ul>
+            <li>Diego Riquelme & Thomas Cornejo</li>
+            <li>Mapeo del flujo de trabajo</li>
+            <li>IA como herramienta orquestada</li>
+            <li>Control humano, ejecución artificial</li>
+        </ul>
+        <div class="nav-hint">Usa las flechas ← → para navegar</div>
+    </div>
+
+    <!-- DIAPOSITIVA 2 -->
+    <div class="slide">
+        <span class="step-tag">PASO 1</span>
+        <h1>Ideación y Conceptualización (Gemini)</h1>
+        <ul>
+            <li>Agua verde, bombas ruidosas</li>
+            <li>Consultoría estratégica con IA</li>
+            <li>Mantenimiento predictivo definido</li>
+            <li>Caos a concepto estructurado</li>
+        </ul>
+    </div>
+
+    <!-- DIAPOSITIVA 3 -->
+    <div class="slide">
+        <span class="step-tag">PASO 2</span>
+        <h1>Curaduría y Entrenamiento (Teachable Machine)</h1>
+        <ul>
+            <li>100+ muestras audio/foto</li>
+            <li>Gemini guía el split datos</li>
+            <li>Ruido de fondo filtrado</li>
+            <li>Curaduría humana rigurosa</li>
+        </ul>
+    </div>
+
+    <!-- DIAPOSITIVA 4 -->
+    <div class="slide">
+        <span class="step-tag">PASO 3</span>
+        <h1>Ingeniería de Prompts (Gemini)</h1>
+        <ul>
+            <li>Alineación de ideas finales</li>
+            <li>Redacción de Mega-Prompt</li>
+            <li>Revisión y refinamiento humano</li>
+            <li>Cero entradas aleatorias</li>
+        </ul>
+    </div>
+
+    <!-- DIAPOSITIVA 5 -->
+    <div class="slide">
+        <span class="step-tag">PASO 4</span>
+        <h1>Traducción Visual (Antigravity AI)</h1>
+        <ul>
+            <li>Prompt a ecosistema digital</li>
+            <li>Generación App y Web</li>
+            <li>Ajuste UI/UX manual</li>
+            <li>Personalización del resultado</li>
+        </ul>
+    </div>
+
+    <!-- DIAPOSITIVA 6 -->
+    <div class="slide">
+        <span class="step-tag">PASO 5</span>
+        <h1>Análisis Crítico (Errores y Sesgos)</h1>
+        <ul>
+            <li>IA evaluando a la IA</li>
+            <li>Falta de luz detectada</li>
+            <li>Ruidos humanos filtrados</li>
+            <li>Aprendizaje iterativo continuo</li>
+        </ul>
+    </div>
+
+    <!-- DIAPOSITIVA 7 -->
+    <div class="slide">
+        <span class="step-tag">PASO 6</span>
+        <h1>Ensamblaje y Cierre (Chat Z + Gemini)</h1>
+        <ul>
+            <li>Síntesis del proyecto</li>
+            <li>Presentación estructurada</li>
+            <li>PDF y diapositivas generadas</li>
+            <li>Ciclo de orquestación cerrado</li>
+        </ul>
+    </div>
+
+</div>
+
+<!-- Script para controlar la navegación -->
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+
+    function showSlide(index) {
+        // Ocultar todas las diapositivas
+        slides.forEach(slide => {
+            slide.classList.remove('active');
+        });
+        // Mostrar la diapositiva actual
+        slides[index].classList.add('active');
+    }
+
+    // Escuchar eventos del teclado
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'ArrowRight' || event.key === ' ') { // Flecha derecha o espacio
+            event.preventDefault(); // Evita que la barra espaciadora baje la página
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        } else if (event.key === 'ArrowLeft') { // Flecha izquierda
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
